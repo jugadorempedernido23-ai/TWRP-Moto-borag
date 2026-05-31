@@ -1,0 +1,25 @@
+# mount point       fstype    device                                                                flags
+/system             ext4      system                                                                display="System";logical;slotselect
+/vendor             ext4      vendor                                                                display="Vendor";logical;slotselect
+/product            ext4      product                                                               display="Product";logical;slotselect
+/odm                ext4      odm                                                                   display="Odm";logical;slotselect
+
+/metadata           ext4      /dev/block/by-name/metadata                                           display="Metadata";wrappedkey
+/data               f2fs      /dev/block/by-name/userdata                                           flags=fileencryption=aes-256-xts:aes-256-cts:v2+inlinecrypt_optimized,keydirectory=/metadata/vold/metadata_encryption
+/cache              ext4      /dev/block/by-name/cache                                              display="Cache"
+/boot               emmc      /dev/block/by-name/boot                                               display="Boot";backup=1;flashimg=1
+/recovery           emmc      /dev/block/by-name/recovery                                           display="Recovery";backup=1;flashimg=1
+/dtbo               emmc      /dev/block/by-name/dtbo                                               display="Dtbo";backup=1;flashimg=1
+/vbmeta             emmc      /dev/block/by-name/vbmeta                                             display="Vbmeta";backup=1;flashimg=1
+/vbmeta_system      emmc      /dev/block/by-name/vbmeta_system                                      display="Vbmeta System";backup=1;flashimg=1
+/vbmeta_vendor      emmc      /dev/block/by-name/vbmeta_vendor                                      display="Vbmeta Vendor";backup=1;flashimg=1
+
+/persist            ext4      /dev/block/by-name/persist                                            display="Persist";backup=1
+/nvram              emmc      /dev/block/by-name/nvram                                              display="Nvram";backup=1
+/nvdata             ext4      /dev/block/by-name/nvdata                                             display="Nvdata";backup=1;subpartitionof=/nvram
+/nvcfg              ext4      /dev/block/by-name/nvcfg                                              display="Nvcfg";backup=1;subpartitionof=/nvram
+/protect_f          ext4      /dev/block/by-name/protect1                                           display="Protect F";backup=1
+/protect_s          ext4      /dev/block/by-name/protect2                                           display="Protect S";backup=1
+
+/external_sd        vfat      /dev/block/mmcblk1p1    /dev/block/mmcblk1                            display="MicroSD Card";storage;wipeingui;removable
+/usb_otg            vfat      /dev/block/sda1         /dev/block/sda                                display="USB OTG";storage;wipeingui;removable
