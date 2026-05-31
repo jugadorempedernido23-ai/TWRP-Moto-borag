@@ -1,0 +1,67 @@
+name: Compilar TWRP para Moto E22 (borag)
+
+on:
+  workflow_dispatch: # Permite ejecutar la compilación manualmente desde GitHub
+
+jobs:
+  build:
+    runs-on: ubuntu-20.04
+    permissions:
+      contents: write
+    steps:
+    - name: Limpiar espacio en disco
+      uses: rokibhasansagar/slimhub_actions@main
+
+    - name: Configurar entorno de compilación
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y bc bison build-essential ccache curl flex g++-multilib gcc-multilib git gnupg gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev
+
+    - name: Instalar herramienta repo de Google
+      run: |
+        mkdir -p ~/bin
+        curl https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
+        chmod a+x ~/bin/repo
+        sudo ln -sf ~/bin/repo /usr/bin/repo
+
+    - name: Configurar Git
+      run: |
+        git config --global user.name "Usuario Antigravity"
+        git config --global user.email "antigravity@gemini.google"
+
+    - name: Inicializar Manifiesto Mínimo de TWRP
+      run: |
+        mkdir ~/twrp
+        cd ~/twrp
+        repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b twrp-12.1
+
+    - name: Sincronizar código fuente de TWRP
+      run: |
+        cd ~/twrp
+        repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
+
+    - name: Clonar árbol de dispositivos (Device Tree)
+      uses: actions/checkout@v3
+      with:
+        path: twrp/device/motorola/borag
+
+    - name: Mover árbol al directorio correcto
+      run: |
+        mv twrp/device/motorola/borag ~/twrp/device/motorola/borag
+        cd ~/twrp/device/motorola/borag
+        # Crear estructura de carpetas auxiliar si hiciera falta
+        mkdir -p prebuilt
+
+    - name: Compilar recovery.img
+      run: |
+        cd ~/twrp
+        export ALLOW_MISSING_DEPENDENCIES=true
+        . build/envsetup.sh
+        lunch twrp_borag-eng
+        mka recoveryimage -j$(nproc --all)
+
+    - name: Subir artefacto compilado
+      uses: actions/upload-artifact@v3
+      with:
+        name: TWRP-borag-Recovery-Image
+        path: /home/runner/twrp/out/target/product/borag/recovery.img
